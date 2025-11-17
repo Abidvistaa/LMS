@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace LMS.Model
 {
@@ -16,7 +17,7 @@ namespace LMS.Model
         public int CopiesAvailable { get; set; }
         [Required]
         public int PublishedYear { get; set; }
-        public bool Status { get; set; } = true;
+        public bool Status { get; set; }
 
     }
 }

@@ -36,9 +36,6 @@ namespace LMS.Controllers
         [HttpPost("AddBook")]
         public async Task<IActionResult> AddBook([FromBody] Book model)
         {
-            if (!ModelState.IsValid)
-                return BadRequest(ModelState);
-
             await _bookService.AddAsync(model);
 
             return Ok(new { Success = true, Message = "Book added successfully.", data = model });
@@ -47,13 +44,9 @@ namespace LMS.Controllers
         [HttpPut("UpdateBook/{id}")]
         public async Task<IActionResult> UpdateBook(int id, [FromBody] Book model)
         {
-            if (!ModelState.IsValid)
-                return BadRequest(ModelState);
-
             await _bookService.UpdateAsync(id, model);
 
             return Ok(new { Success = true, Message = "Book updated successfully" });
-
         }
 
         [HttpDelete("DeleteBook/{id}")]

@@ -76,7 +76,7 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
-//Database Context
+// Database Context
 builder.Services.AddDbContext<AppDBContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
@@ -88,8 +88,9 @@ builder.Services.AddScoped<IBorrowService, BorrowService>();
 
 var app = builder.Build();
 
-// Middleware
+// Custom Middleware
 app.UseMiddleware<GlobalExceptionMiddleware>();//Exception handle globally for json format response
+
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 

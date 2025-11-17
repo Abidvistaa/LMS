@@ -14,17 +14,19 @@ namespace LMS.Service
     }
     public class BookService : IBookService
     {
-        private readonly IRepository<Book> _repository;
+        private readonly IRepository<Book> _bookRepository;
+        private readonly IRepository<Borrow> _borrowRepository;
 
-        public BookService(IRepository<Book> repository)
+        public BookService(IRepository<Book> bookRepository, IRepository<Borrow> borrowRepository)
         {
-            _repository = repository;
+            _bookRepository = bookRepository;
+            _borrowRepository = borrowRepository;
         }
         public async Task<IEnumerable<Book>> GetAllAsync()
         {
             try
             {
-                var list = await _repository.GetAllAsync();
+                var list = await _bookRepository.GetAllAsync();
 
                 if (list == null || !list.Any())
                     throw new AppCustomException("No books found.");
@@ -44,7 +46,7 @@ namespace LMS.Service
         {
             try
             {
-                var book = await _repository.GetByIdAsync(id);
+                var book = await _bookRepository.GetByIdAsync(id);
 
                 if (book == null)
                     throw new KeyNotFoundException($"Book with ID {id} not found.");
@@ -64,8 +66,11 @@ namespace LMS.Service
         {
             try
             {
+                if (obj.CopiesAvailable < 1)
+                    throw new AppCustomException("Book copy can not be 0 when adding a new book");
+
                 obj.ISBN = Guid.NewGuid().ToString("N");
-                await _repository.AddAsync(obj);
+                await _bookRepository.AddAsync(obj);
             }
             catch (Exception ex)
             {
@@ -77,7 +82,7 @@ namespace LMS.Service
         {
             try
             {
-                var obj = await _repository.GetByIdAsync(id);
+                var obj = await _bookRepository.GetByIdAsync(id);
 
                 if (obj == null)
                     throw new KeyNotFoundException($"Book with ID {id} not found.");
@@ -91,7 +96,7 @@ namespace LMS.Service
                 obj.PublishedYear = model.PublishedYear;
                 obj.Status = model.Status;
 
-                await _repository.UpdateAsync(obj);
+                await _bookRepository.UpdateAsync(obj);
             }
             catch (KeyNotFoundException)
             {
@@ -107,12 +112,21 @@ namespace LMS.Service
         {
             try
             {
-                var obj = await _repository.GetByIdAsync(id);
-
+                var obj = await _bookRepository.GetByIdAsync(id);
                 if (obj == null)
                     throw new KeyNotFoundException($"Book with ID {id} not found.");
 
-                await _repository.DeleteAsync(id);
+                var checkExistingBookIdInBorrow = (await _borrowRepository.GetAllAsync())
+                    .Where(x=>x.BookId == obj.BookId).Any();
+
+                if(checkExistingBookIdInBorrow)
+                    throw new AppCustomException($"You can't delete! Book with ID {id} already created dependency with Borrow.");
+
+                await _bookRepository.DeleteAsync(id);
+            }
+            catch (AppCustomException)
+            {
+                throw;
             }
             catch (KeyNotFoundException)
             {
