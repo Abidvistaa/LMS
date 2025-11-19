@@ -1,0 +1,10 @@
+CREATE TABLE Books (
+    BookId INT IDENTITY(1,1) PRIMARY KEY,
+    Title NVARCHAR(255) NOT NULL,
+    Author NVARCHAR(255) NOT NULL,
+    ISBN NVARCHAR(100) NOT NULL UNIQUE,
+    Category NVARCHAR(100) NOT NULL,
+    CopiesAvailable INT DEFAULT 0,
+    PublishedYear INT NOT NULL,
+    Status BIT DEFAULT 1  
+);

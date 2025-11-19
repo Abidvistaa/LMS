@@ -1,0 +1,9 @@
+CREATE TABLE Members (
+    MemberId INT IDENTITY(1,1) PRIMARY KEY,
+    FullName NVARCHAR(255) NOT NULL,
+    Email NVARCHAR(255) NOT NULL UNIQUE,
+    Phone NVARCHAR(20) NOT NULL,
+    JoinDate DATETIME Not NULL,
+    IsActive BIT DEFAULT 1  
+);
+

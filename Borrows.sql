@@ -1,0 +1,8 @@
+CREATE TABLE Borrows (
+    BorrowId INT IDENTITY(1,1) PRIMARY KEY,
+    MemberId INT NOT NULL,
+    BorrowDate DATETIME NOT NULL,
+    DueDate DATETIME NOT NULL,
+    ReturnDate DATETIME NULL,
+    BookId INT NOT NULL 
+);
