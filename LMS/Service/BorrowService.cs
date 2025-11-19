@@ -1,5 +1,6 @@
 ﻿using LMS.Model;
 using LMS.Repository;
+using LMS.ViewModel;
 using static LMS.Common.CustomError;
 
 namespace LMS.Service
@@ -12,6 +13,7 @@ namespace LMS.Service
         Task UpdateAsync(int id, Borrow obj);
         Task ReturnBookAsync(int id);
         Task DeleteAsync(int id);
+        Task<SummaryBorrow> SummaryBorrows(DateTime startDate, DateTime endDate);
     }
     public class BorrowService : IBorrowService
     {
@@ -72,14 +74,14 @@ namespace LMS.Service
 
                 obj.BorrowDate = DateTime.Now;
                 obj.DueDate = DateTime.Now.AddDays(7);
+                obj.ReturnDate = null;
 
                 // Check max 5 active borrows for the member
                 var activeBorrowCount = (await _borrowRepository.GetAllAsync())
-                    .Count(b => b.MemberId == obj.MemberId);
+                    .Count(b => b.MemberId == obj.MemberId && b.ReturnDate == null);
 
                 if (activeBorrowCount >= 5)
                     throw new AppCustomException("Member has reached the maximum of 5 active borrowings.");
-
 
                 var book = await _bookRepository.GetByIdAsync(obj.BookId);
 
@@ -167,6 +169,11 @@ namespace LMS.Service
 
                 if (obj == null)
                     throw new KeyNotFoundException($"Borrow with ID {id} not found.");
+                
+                if(obj.ReturnDate != null)
+                {
+                    throw new KeyNotFoundException($"Borrow with ID {id} already returned.");
+                }
 
                 var book = await _bookRepository.GetByIdAsync(obj.BookId);
                 
@@ -174,13 +181,14 @@ namespace LMS.Service
                 {
                     book.CopiesAvailable++;   // increase copies
 
-                    if (book.CopiesAvailable == 0)
-                        book.Status = false;
+                    if (book.CopiesAvailable >= 1 && book.Status == false)
+                        book.Status = true;
 
                     await _bookRepository.UpdateAsync(book);
                 }
 
-                await _borrowRepository.DeleteAsync(id);
+                obj.ReturnDate = DateTime.Now;
+                await _borrowRepository.UpdateAsync(obj);
             }
             catch (KeyNotFoundException)
             {
@@ -188,8 +196,55 @@ namespace LMS.Service
             }
             catch (Exception ex)
             {
-                throw new Exception("An error occurred while deleting the borrow: ", ex);
+                throw new Exception("An error occurred while returning the borrow: ", ex);
             }
+        }
+        public async Task<SummaryBorrow> SummaryBorrows(DateTime startDate, DateTime endDate)
+        {
+            try
+            {
+                var borrows = (await _borrowRepository.GetAllAsync())
+                .Where(b => b.BorrowDate.Date >= startDate.Date && b.BorrowDate.Date <= endDate.Date)
+                .ToList();
+
+                int totalBorrow = borrows.Count();
+
+                var totalReturn = borrows.Count(b => b.ReturnDate != null);
+
+                var totalActiveRecord = borrows.Count(b => b.ReturnDate == null);
+
+                var mostBorrowed = borrows
+                    .GroupBy(b => b.BookId)
+                    .Select(g => new { BookId = g.Key, Count = g.Count() })
+                    .OrderByDescending(g => g.Count)
+                    .FirstOrDefault();
+
+                string mostBorrowedBookTitle = "";
+                int mostBorrowedCount = 0;
+
+                if (mostBorrowed != null)
+                {
+                    var book = await _bookRepository.GetByIdAsync(mostBorrowed.BookId);
+
+                    if (book != null)
+                        mostBorrowedBookTitle = book.Title;
+                    mostBorrowedCount = mostBorrowed.Count;
+                }
+
+                return new SummaryBorrow
+                {
+                    TotalBorrow = totalBorrow,
+                    TotalReturn = totalReturn,
+                    TotalActiveBorrow = totalActiveRecord,
+                    MostBorrowedBook = mostBorrowedBookTitle,
+                    MostBorrowedCount = mostBorrowedCount
+                };
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Failed to retrieve Summary: ", ex);
+            }
+            
         }
 
     }

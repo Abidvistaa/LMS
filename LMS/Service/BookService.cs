@@ -90,11 +90,9 @@ namespace LMS.Service
                 // Update properties
                 obj.Title = model.Title;
                 obj.Author = model.Author;
-                obj.ISBN = model.ISBN;
                 obj.Category = model.Category;
                 obj.CopiesAvailable = model.CopiesAvailable;
                 obj.PublishedYear = model.PublishedYear;
-                obj.Status = model.Status;
 
                 await _bookRepository.UpdateAsync(obj);
             }

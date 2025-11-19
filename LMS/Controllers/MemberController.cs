@@ -17,6 +17,7 @@ namespace LMS.Controllers
             _memberService = memberService;
         }
 
+        [Authorize]
         [HttpGet("GetMemberList")]
         public async Task<IActionResult> GetMemberList()
         {
@@ -24,7 +25,7 @@ namespace LMS.Controllers
             return Ok(members);
         }
 
-
+        [Authorize]
         [HttpGet("GetMember/{id}")]
         public async Task<IActionResult> GetMember(int id)
         {
@@ -33,6 +34,7 @@ namespace LMS.Controllers
 
         }
 
+        [Authorize]
         [HttpPost("AddMember")]
         public async Task<IActionResult> AddMember([FromBody] Member model)
         {
@@ -41,6 +43,7 @@ namespace LMS.Controllers
             return Ok(new { Success = true, Message = "Member added successfully.", data = model });
         }
 
+        [Authorize]
         [HttpPut("UpdateMember/{id}")]
         public async Task<IActionResult> UpdateMember(int id, [FromBody] Member model)
         {
@@ -50,6 +53,7 @@ namespace LMS.Controllers
 
         }
 
+        [Authorize]
         [HttpDelete("DeleteMember/{id}")]
         public async Task<IActionResult> DeleteMember(int id)
         {

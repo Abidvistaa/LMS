@@ -17,6 +17,7 @@ namespace LMS.Controllers
             _bookService = bookService;
         }
 
+        [Authorize]
         [HttpGet("GetBookList")]
         public async Task<IActionResult> GetBookList()
         {
@@ -24,7 +25,7 @@ namespace LMS.Controllers
             return Ok(books);
         }
 
-
+        [Authorize]
         [HttpGet("GetBook/{id}")]
         public async Task<IActionResult> GetBook(int id)
         {
@@ -33,6 +34,7 @@ namespace LMS.Controllers
 
         }
 
+        [Authorize]
         [HttpPost("AddBook")]
         public async Task<IActionResult> AddBook([FromBody] Book model)
         {
@@ -41,6 +43,7 @@ namespace LMS.Controllers
             return Ok(new { Success = true, Message = "Book added successfully.", data = model });
         }
 
+        [Authorize]
         [HttpPut("UpdateBook/{id}")]
         public async Task<IActionResult> UpdateBook(int id, [FromBody] Book model)
         {
@@ -49,6 +52,7 @@ namespace LMS.Controllers
             return Ok(new { Success = true, Message = "Book updated successfully" });
         }
 
+        [Authorize]
         [HttpDelete("DeleteBook/{id}")]
         public async Task<IActionResult> DeleteBook(int id)
         {

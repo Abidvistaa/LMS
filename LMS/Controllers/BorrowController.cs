@@ -17,6 +17,7 @@ namespace LMS.Controllers
             _borrowService = borrowService;
         }
 
+        [Authorize]
         [HttpGet("GetBorrowList")]
         public async Task<IActionResult> GetBorrowList()
         {
@@ -24,6 +25,7 @@ namespace LMS.Controllers
             return Ok(borrows);
         }
 
+        [Authorize]
         [HttpGet("GetBorrow/{id}")]
         public async Task<IActionResult> GetBorrow(int id)
         {
@@ -31,6 +33,7 @@ namespace LMS.Controllers
             return Ok(borrow);
         }
 
+        [Authorize]
         [HttpPost("AddBorrow")]
         public async Task<IActionResult> AddBorrow([FromBody] Borrow model)
         {
@@ -39,6 +42,7 @@ namespace LMS.Controllers
             return Ok(new { Success = true, Message = "Borrowed successfully.", data = model });
         }
 
+        [Authorize]
         [HttpPut("UpdateBorrow/{id}")]
         public async Task<IActionResult> UpdateBook(int id, [FromBody] Borrow model)
         {
@@ -47,6 +51,7 @@ namespace LMS.Controllers
             return Ok(new { Success = true, Message = "Borrow updated successfully" });
         }
 
+        [Authorize]
         [HttpDelete("DeleteBorrow/{id}")]
         public async Task<IActionResult> DeleteBorrow(int id)
         {
@@ -55,12 +60,24 @@ namespace LMS.Controllers
             return Ok(new { Success = true, Message = $"Borrow with ID {id} deleted successfully." });
         }
 
+        [Authorize]
         [HttpDelete("ReturnBorrow/{id}")]
         public async Task<IActionResult> ReturnBorrow(int id)
         {
             await _borrowService.ReturnBookAsync(id);
 
             return Ok(new { Success = true, Message = $"Borrow with ID {id} returned successfully." });
+        }
+
+        [Authorize]
+        [HttpGet("GetSummaryBorrow")]
+        public async Task<IActionResult> GetSummaryBorrow(DateTime startDate, DateTime endDate)
+        {
+            if (startDate > endDate)
+                return BadRequest("Start date cannot be greater than end date.");
+
+            var borrows = await _borrowService.SummaryBorrows(startDate, endDate);
+            return Ok(borrows);
         }
     }
 }

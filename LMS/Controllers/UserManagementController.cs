@@ -38,16 +38,16 @@ namespace LMS.Controllers
         [HttpPost("Login")]
         public async Task<IActionResult> Login(Login user)
         {
-            bool isSuccess = false;
+            bool Success = false;
             if (user.Username == "admin" && user.Password == "123456")
             {
-                isSuccess = true;
+                Success = true;
 
                 var token = GenerateJwtToken(user.Username);
 
                 return Ok(new
                 {
-                    isSuccess,
+                    Success,
                     userName = user.Username,
                     token
                 });
@@ -56,8 +56,8 @@ namespace LMS.Controllers
             {
                 return Ok(new
                 {
-                    isSuccess,
-                    message = "Please Enter Valid User Info!"
+                    Success,
+                    Message = "Please Enter Valid User Info!"
                 });
             }
         }
